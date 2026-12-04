@@ -74,7 +74,7 @@ AI System Programming Laboratory
 28. **What it is for, first:** run-time scripts driving animation (as in the Unity and Godot plans), our nets running in the browser, or the Wolfram-style plotting functions for pages like the tatreez flag.
 29. **Which nets first:** small nets in plain JavaScript, or the transformers through TSL.
 30. **How it relates to Unity and Godot:** three.js for web and phones beside them, a quick prototype before C#, or first of the three.
-31. **Where it lives:** its own repository (for example `ccn-three`) or a folder in `ccn-agent-free-form-language`.
+31. **Where it lives: decided** (owner, 4 December 2026, 18:04): GitHub monoid-algebra-nets.
 
 ## Worth a look before Friday
 
