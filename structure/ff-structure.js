@@ -11,13 +11,14 @@
 //   FFStructure.grow(program, fugue)  -> growth (JSON): what appears, where and when
 //   FFStructure.grow(program)         -> the same with no fugue: a plain clock of steps
 //   FFStructure.reportText(report)    -> the report as text, in the manner of MotionReport
+//   growth.creatures                  -> Mochi and Onigiri's dance and mischief, when the phrases ask for them
 //
 // A fugue is the Fugue Composer's .json (design, plan, length, voices: [beat, midi, beats, role]).
 // Everything is plain data in and plain data out, so the same calls can later run in the
 // CCN Cloud for Pyon: the page sends text, JSON comes back.
 
 const FFStructure = (() => {
-  const VERSION = '1.0';
+  const VERSION = '1.1';
 
   // ---------------------------------------------------------------- seeded randomness
   function hash(str) {                       // a string to a 32-bit seed (FNV-1a, then mixed)
@@ -111,7 +112,9 @@ const FFStructure = (() => {
       steps: 26,               // with no fugue: how many steps
       stepSeconds: 0.35,       // with no fugue: seconds for one step
       lifeform: true,          // the structure is a life-form: it breathes
-      creatures: false,        // Mochi and Onigiri on the structure (not yet built)
+      creatures: false,        // Mochi and Onigiri dance on the structure
+      mischief: true,          // and make mischief on it (when they are there)
+      cast: null,              // who rides which voice: { mochi: voice index, onigiri: voice index }
     };
   }
 
@@ -195,8 +198,25 @@ const FFStructure = (() => {
       act: (p) => { p.seed = Date.now() % 1e9; return `a fresh seed: ${p.seed}`; } },
     { name: 'grow for N steps', re: [new RegExp('(?:grows?|growing) (?:for )?' + NUM + ' steps')],
       act: (p, m) => { p.steps = num(m[1]); return `${p.steps} steps (used when no fugue is playing)`; } },
-    { name: 'Mochi and Onigiri dance on it', re: [/mochi|onigiri/],
-      act: (p, m, warn) => { p.creatures = true; warn('not yet built: Mochi and Onigiri are to come in the next version'); return 'Mochi and Onigiri clamber over the structure'; } },
+    { name: 'Mochi and Onigiri dance on it', re: [/^(?!.*\bwithout (?:the )?(?:mochi|creatures))(?=.*\b(?:mochi|onigiri)\b)/],
+      act: (p, m, warn, s) => {
+        p.creatures = true;
+        const both = /mochi/.test(s) && /onigiri/.test(s);
+        const out = [both ? 'Mochi and Onigiri hop from sphere to sphere on the beat, close behind the growing tips' : `${/mochi/.test(s) ? 'Mochi' : 'Onigiri'} is read as both: Mochi and Onigiri hop on the beat`];
+        // "Mochi rides the soprano", "Onigiri on the bass": who rides which voice
+        const VOICE = { soprano: 0, top: 0, alto: 1, tenor: 2, bass: -1, bottom: -1, first: 0, second: 1, third: 2, fourth: 3, last: -1 };
+        for (const who of ['mochi', 'onigiri']) {
+          const v = s.match(new RegExp(who + '\\b[^.;]*?\\b(?:rides?|on|follows?|with)\\s+(?:the\\s+)?(soprano|alto|tenor|bass|top|bottom|first|second|third|fourth|last)\\b'));
+          if (v) { p.cast = Object.assign({}, p.cast, { [who]: VOICE[v[1]] }); out.push(`${who === 'mochi' ? 'Mochi' : 'Onigiri'} rides the ${v[1]} voice`); }
+        }
+        return out.join('; ');
+      } },
+    { name: 'make mischief', re: [/(?<!without (?:the |any )?)\bmischie(?:f|vous)|\bprank|\bplay(?:s)? tricks/],
+      act: (p, m, warn) => {
+        if (!p.creatures) warn('mischief needs the creatures: Mochi and Onigiri are switched on too');
+        p.creatures = true; p.mischief = true;
+        return 'they nap in the rests, steal the gold rings, kick and repaint spheres, and swap places in the stretto';
+      } },
   ];
 
   function splitSentences(text) {
@@ -228,9 +248,9 @@ const FFStructure = (() => {
           break;
         }
       }
-      const without = s.match(/\bwithout (?:the )?(motif|mirror|branches|branching|coin|stillness|resheathing|drawn[- ]sword start|jo[- ]?ha[- ]?kyu)/);
+      const without = s.match(/\bwithout (?:the )?(motif|mirror|branches|branching|coin|stillness|resheathing|drawn[- ]sword start|jo[- ]?ha[- ]?kyu|mischief|creatures|mochi and onigiri)/);
       if (without) {
-        const k = { motif: 'motif', mirror: 'mirror', branches: 'entryBranches', branching: 'entryBranches', coin: 'coin', stillness: 'stillness', resheathing: 'noto' }[without[1]]
+        const k = { motif: 'motif', mirror: 'mirror', branches: 'entryBranches', branching: 'entryBranches', coin: 'coin', stillness: 'stillness', resheathing: 'noto', mischief: 'mischief', creatures: 'creatures', 'mochi and onigiri': 'creatures' }[without[1]]
           || (/drawn/.test(without[1]) ? 'draw' : 'johakyu');
         program[k] = false; if (k === 'entryBranches') { program.strettoBranches = false; program.splitEvery = 0; program.branchAfter = Infinity; }
         hits.push({ production: 'without ' + without[1], effect: `${without[1]} switched off`, warnings: [] });
@@ -442,6 +462,108 @@ const FFStructure = (() => {
       }
     }
 
+    // 5. Mochi and Onigiri dance on the structure, and make mischief on it.
+    //    Each rides one voice, a few spheres behind its growing tip, and hops on the beat. Every choice
+    //    is seeded, so the same script and fugue always give the same dance. Plain data out: a path of
+    //    hops for each creature, and its mischief as timed events the page (or Pyon) can play.
+    function choreograph() {
+      const n = organisms.length; if (!n || !spheres.length) return null;
+      const beats = [];
+      for (let b = 0; b < end; b++) beats.push(round(T(b)));
+      // the cast counts voices in the fugue's own order (soprano first), not in the order they enter
+      const order = fugue ? Object.keys(fugue.voices).map(v => organisms.findIndex(o => o.voice === v)).filter(i => i >= 0) : organisms.map(o => o.id);
+      const castOf = (who, dflt) => { let c = P.cast && P.cast[who]; if (c == null) c = dflt; return order[Math.max(0, Math.min(order.length - 1, c < 0 ? order.length + c : c))]; };
+      const CAST = [
+        { id: 'mochi', name: 'Mochi', colour: '#ffb3c1', o: castOf('mochi', 0) },
+        { id: 'onigiri', name: 'Onigiri', colour: '#f39a3d', o: castOf('onigiri', -1) },
+      ];
+      if (CAST[0].o === CAST[1].o && n > 1 && !(P.cast && P.cast.mochi != null && P.cast.onigiri != null)) CAST[1].o = order[(order.indexOf(CAST[0].o) + n - 1) % n];
+      const LAG = { mochi: 2, onigiri: 6 };            // how many spheres behind the tip each stands (so they never share one)
+      const trunkOf = spheres.map((s, i) => i);
+      const trunks = organisms.map(o => trunkOf.filter(i => spheres[i].o === o.id && spheres[i].depth === 0));
+      const firstT = trunks.map(tr => tr.length ? spheres[tr[0]].t : Infinity);
+      const earliest = firstT.indexOf(Math.min(...firstT));
+      const perchAt = (o, t, lag = LAG.mochi) => {                     // the sphere a creature riding organism o stands on at time t
+        const tr = trunks[o]; let lo = 0, hi = tr.length;
+        while (lo < hi) { const m = (lo + hi) >> 1; if (spheres[tr[m]].t <= t) lo = m + 1; else hi = m; }
+        return lo - 1 - lag >= 0 ? tr[lo - 1 - lag] : null;   // until enough has grown, it waits
+      };
+      const top = i => { const s = spheres[i]; return rp([s.p[0], s.p[1], s.p[2] + s.r]); };
+      const notoT = P.noto ? finalChord : Infinity;
+      const strettoT = (sections.find(s => /stretto/i.test(s.text)) || {}).t;
+      const out = [];
+      const mis = [];                                 // mischief, shared so that the two never clash
+      const busy = (c, t0, t1) => mis.some(e => e.who === c && e.t0 < t1 + 0.5 && t0 < e.t1 + 0.5);
+      const r = rng(seed, 'mochi and onigiri');
+
+      // the mischief, planned first; the hops then go round it
+      if (P.mischief) {
+        // swap: on the stretto, the two leap across and ride each other's voice
+        if (strettoT != null && n > 1 && strettoT < notoT - 2) mis.push({ kind: 'swap', who: 'both', t0: strettoT, t1: round(strettoT + 0.9) });
+        for (const c of CAST) {
+          const gap = c.id === 'mochi' ? 5.5 : 6.5;
+          const ridingAt = t => (mis.some(e => e.kind === 'swap' && t >= e.t0) ? CAST.find(x => x !== c).o : c.o);
+          // nap: in a long rest of the voice it rides, it curls up and sleeps
+          const dozes = rests.map(rs => ({ o: rs.o, t0: rs.t0, t1: rs.t1 }));
+          for (const e of events) if (e.t1 - e.t > 2.2 && byVoice[e.v]) dozes.push({ o: byVoice[e.v].id, t0: round(e.t + 0.3), t1: round(e.t1) });
+          dozes.sort((x, y) => x.t0 - y.t0);
+          for (const rs of dozes) {
+            if (rs.t1 - rs.t0 < 1.2 || rs.t1 > notoT || rs.o !== ridingAt(rs.t0) || busy(c.id, rs.t0, rs.t1)) continue;
+            mis.push({ kind: 'nap', who: c.id, t0: rs.t0, t1: rs.t1 });
+          }
+          // ring: it steals the gold ring the subject has just placed, and wears it as a hoop for a while
+          motifs.forEach((mo, k) => {
+            const t0 = round(mo.t + 0.7), t1 = round(t0 + 3.6);
+            if (mo.o !== ridingAt(mo.t) || k === 0 || t1 > notoT || mis.some(e => e.who === c.id && e.kind === 'ring' && Math.abs(e.t0 - t0) < gap) || busy(c.id, t0, t1) || mis.some(e => e.kind === 'ring' && e.motif === k) || r() < 0.3) return;
+            mis.push({ kind: 'ring', who: c.id, t0, t1, motif: k });
+          });
+          // kick: it leaps onto a sphere nearby (another voice's, or a branch of its own), kicks it (it wobbles), and repaints it in its own colour
+          for (let t = (firstT[c.o] < Infinity ? firstT[c.o] : firstT[earliest]) + 3; t < notoT - 2; t += 1.5) {
+            if (mis.some(e => e.who === c.id && e.kind !== 'nap' && Math.abs(e.t0 - t) < gap) || r() < 0.35) continue;
+            const here = perchAt(ridingAt(t), t, LAG[c.id]); if (here == null) continue;
+            const p = spheres[here].p;
+            let best = null, bd = Infinity;
+            for (let i = 0; i < spheres.length; i++) {
+              const s = spheres[i]; if (s.t > t - 0.5 || (s.o === spheres[here].o && !s.depth)) continue;
+              const d = len(sub(s.p, p)), score = d + 3 * r(); if (d > 2 && d < 14 && score < bd) { bd = score; best = i; }
+            }
+            if (best == null) continue;
+            const t0 = round(t), t1 = round(t + 1.6);
+            if (busy(c.id, t0, t1)) continue;
+            mis.push({ kind: 'kick', who: c.id, t0, t1, sphere: best, hit: round(t0 + 0.55), colour: c.colour });
+          }
+        }
+      }
+      if (P.noto && notoT < total) mis.push({ kind: 'bow', who: 'both', t0: round(notoT), t1: round(total) });
+      mis.sort((a, b) => a.t0 - b.t0);
+
+      for (const c of CAST) {
+        const mine = mis.filter(e => e.who === c.id || e.who === 'both');
+        const path = [];                              // { t, p, dur, h, sphere }: a hop that lands at t + dur
+        let o = c.o, cur = null;
+        const swap = mine.find(e => e.kind === 'swap');
+        const appear = Math.min(firstT[o] < Infinity ? firstT[o] : Infinity, firstT[earliest]);
+        const hopTo = (t, i, dur, h) => { path.push({ t: round(t), p: top(i), dur: round(dur), h: round(h), sphere: i }); cur = i; };
+        for (let k = 0; k < beats.length; k++) {
+          const t = beats[k], dtb = k + 1 < beats.length ? beats[k + 1] - t : 0.6;
+          if (t < appear - 1e-6) continue;
+          if (t >= notoT) break;                      // nōtō: they stop and bow
+          const ev = mine.find(e => t >= e.t0 - 1e-6 && t < e.t1);
+          if (ev && ev.kind === 'nap') continue;      // asleep: no hopping
+          if (ev && ev.kind === 'kick') { if (cur !== ev.sphere) hopTo(ev.t0, ev.sphere, 0.5, 2.2); continue; }
+          if (swap && t >= swap.t0 && o === c.o) { o = CAST.find(x => x !== c).o; const i = perchAt(o, t, LAG[c.id]); if (i != null) { hopTo(swap.t0, i, 0.85, 4.5); continue; } }
+          const rideO = firstT[o] <= t ? o : earliest; // before its own voice enters, it hitches a ride on the first
+          const i = perchAt(rideO, t, LAG[c.id]);
+          if (i == null || i === cur) continue;
+          const d = cur == null ? 0 : len(sub(spheres[i].p, spheres[cur].p));
+          hopTo(t, i, Math.min(0.42, Math.max(0.18, dtb * 0.8)), Math.min(2.4, 0.6 + 0.25 * d));
+        }
+        out.push({ id: c.id, name: c.name, colour: c.colour, voice: organisms[c.o].voice, appear: path.length ? path[0].t : null, path, events: mine });
+      }
+      return { beats, cast: out, events: mis, lag: LAG };
+    }
+    const dance = P.creatures ? choreograph() : null;
+
     const notes = fugue ? events.map(e => ({ v: e.v, m: e.m, t: round(e.t), t1: round(e.t1), role: e.role })) : [];
     // the extent, for the camera
     const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
@@ -455,8 +577,8 @@ const FFStructure = (() => {
       title: fugue ? (fugue.design && fugue.design.key ? `Fugue in ${fugue.design.key}` : 'Fugue') : 'Seeds without a fugue',
       sections, draw, noto: P.noto ? { t0: round(finalChord), t1: round(total - 0.4) } : null,
       organisms: organisms.map(o => ({ id: o.id, voice: o.voice, seed: o.seed, sign: o.sign, colour: o.colour || '#cccccc', branchColour: o.branchColour || '#cccccc' })),
-      spheres, motifs, rests, branches, notes,
-      counts: { spheres: spheres.length, motifs: motifs.length, branches: branches.length, rests: rests.length },
+      spheres, motifs, rests, branches, notes, creatures: dance,
+      counts: { spheres: spheres.length, motifs: motifs.length, branches: branches.length, rests: rests.length, hops: dance ? dance.cast.reduce((k, c) => k + c.path.length, 0) : 0, mischief: dance ? dance.events.filter(e => e.kind !== 'bow').length : 0 },
     };
   }
 
