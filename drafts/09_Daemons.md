@@ -38,7 +38,7 @@ daemon: Kernel watch
 
 | Kind | Runs | Example |
 |---|---|---|
-| **watch** | every few minutes or hours | Is every kernel answering? Is a page's budget nearly used? Has Claude spending jumped? |
+| **watch** | every few minutes or hours | Is every kernel answering? Is a page's budget nearly used? Has model spending jumped? |
 | **event** | when something happens | a push to a repo, a failed `ask`, a new eye-witness page, a ledger record over a limit |
 | **update** | on a schedule, or when asked | updates one component, or a whole system, to its latest approved state |
 
@@ -54,7 +54,7 @@ daemon: Kernel watch
   checks:
     each kernel answers its connection check within 10 seconds
     no kernel has more than 5 failed requests in the last hour
-    Claude spending today is under the day's limit
+    model spending today is under the day's limit
 
   when a check fails:
     check again in 2 minutes          -- one bad minute isn't a failure
@@ -95,7 +95,7 @@ The new key words are `daemon:`, `attached to:`, `system`, `component`, `every:`
 
 ## What a daemon may invoke
 
-- **An agent.** It goes through the kernel's `ask` path, with the Claude purpose `daemon`. The ledger's *why* names the daemon and the script line: for example `daemons/kernel-watch.agent:14 when a check fails`.
+- **An agent.** It goes through the kernel's `ask` path, with the model purpose `daemon`. The ledger's *why* names the daemon and the script line: for example `daemons/kernel-watch.agent:14 when a check fails`.
 - **A code step**, in Wolfram or Python (file 6).
 - **Software:** a test run, a deploy, or a `tell:` (an email or alert).
 - **Another daemon.** For example, a watch daemon can start the update daemon for one component. The update still waits for approval.
@@ -119,14 +119,14 @@ This is the main question for our discussion. As drafted:
 ## Where daemons run
 
 - **Wolfram:** a `ScheduledTask` deployed to the cloud (`CloudDeploy[ScheduledTask[…, schedule]]`). It calls the libraries directly and writes to the same ledger.
-- **Python:** a scheduled job on the Python host (for example a Vercel cron job), or a scheduled GitHub Actions workflow for repo work. The Python host still reaches Claude only through the kernel (file 7).
+- **Python:** a scheduled job on the Python host (for example a Vercel cron job), or a scheduled GitHub Actions workflow for repo work. The Python host still reaches the model only through the kernel (file 7).
 - **Events:** a GitHub webhook for pushes; for kernel events, the kernel itself wakes the daemon when it writes a matching ledger record.
 
 ## Rules for daemons
 
 1. **Only CCN writes daemons.** They live in CCN's layers (`daemons/` next to `agents/`), never in customer or page scripts.
 2. **A daemon acts only on what it is attached to.** The kernel checks this in code (see "Daemons are attached to components").
-3. **Each daemon has a budget:** how often it may run, how many Claude calls it may make in a day, and a cost limit. When the budget is used up, the daemon stops and tells the CCN list.
+3. **Each daemon has a budget:** how often it may run, how many model calls it may make in a day, and a cost limit. When the budget is used up, the daemon stops and tells the CCN list.
 4. **Every run goes in the ledger:** when it ran, what it checked, what it invoked, what it changed (in a trial or with approval) and what it cost.
 5. **A daemon narrows, too.** It may take something out of service only if its script says so and the owner approved that line. It can never loosen an agent's rules, raise a budget, or switch on a search.
 6. **Children's agents are only watched from outside.** A daemon may check that Tutu Cat's kernel answers, but it never reads Tutu Cat's chats.

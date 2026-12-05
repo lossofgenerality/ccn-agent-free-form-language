@@ -8,8 +8,8 @@
 4. **Admin: the script editor** for customers and pages (in place of the Keywords box), with the compile report and the "Try it" box.
 5. **Tutu Cat on the same kernel**, with its own script. Then the other agents, one at a time.
 6. **Documents:** the language reference (key words, layers, what's enforced) in Production Notes, for Wayne, Dara and customers.
-7. **The ledger and `uses Claude:`.** Every Claude call records when, where and why (file 6). It goes into the kernel with step 3, so no call is ever made unrecorded.
-8. **Code steps and the Python target.** The Python reader and compiler, with golden files checked by both readers; then the Python host, which calls Claude only through the kernel (file 7).
+7. **The ledger and `uses model:`.** Every model call records when, where and why (file 6). It goes into the kernel with step 3, so no call is ever made unrecorded.
+8. **Code steps and the Python target.** The Python reader and compiler, with golden files checked by both readers; then the Python host, which calls the model only through the kernel (file 7).
 9. **The first own net: the topic gate**, trained in both Wolfram and Python from one description. First check that a net trained in PyTorch imports and runs in Wolfram. It is used live only after its scores are in a compile report and you approve it (file 8).
 
 10. **Daemons** (file 9, for discussion): first describe CCN's systems as components; then a watch daemon on the kernels, which only reads and tells; then the update daemon, which deploys to a trial path and waits for your approval before anything goes live.

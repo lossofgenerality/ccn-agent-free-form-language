@@ -4,11 +4,11 @@
 
 ---
 
-## Session of 23–25 November 2026 · claude.ai project "Agent Free Form Language"
+## Session of 23–25 November 2026 · project "Agent Free Form Language"
 
 *Repositories worked on: GitHub ccn-agent-free-form-language, GitHub ccn-net-lab, GitHub ccn-nets, GitHub monoid-algebra-nets (formerly tensor-algebra-nets) and GitHub ccn-hoshino-and-colleagues. Times are Europe/Dublin (UTC+00:00).*
 
-*Note on this entry: the rule was set while this session was under way. The owner's messages are quoted as written. The session's working memory was condensed twice, so the times of the earlier messages are no longer known, and Hikari Noor Hoshino's replies before the rule are recorded in condensed form; their full text lies in the claude.ai chat itself. The last exchange is recorded in full.*
+*Note on this entry: the rule was set while this session was under way. The owner's messages are quoted as written. The session's working memory was condensed twice, so the times of the earlier messages are no longer known, and Hikari Noor Hoshino's replies before the rule are recorded in condensed form; their full text lies in the project chat itself. The last exchange is recorded in full.*
 
 ### Monday 23 – Wednesday 25 November 2026 (times not kept)
 
@@ -174,7 +174,7 @@
 
 **Owner:** CCN agent free-form language : why did you put the word agent?
 
-**Owner:** correct , just wanted to make sure it is not the Claude agents
+**Owner:** correct , just wanted to make sure it is not the [AI] agents
 
 **Owner:** Let us now talk about what significance these nets have: For the most part they are educational content to deliver highly detailed understanding of original concept, math, network config, components and coding. I will propose a few interesting new ones e.g. detect if there are vertical patterns.
 

@@ -24,7 +24,7 @@
 
 **Still no neural nets, and no conversational-construct while it runs.** Every step is rule-based, deterministic and listed in the report it gives, so the same text always gives the same motion, and every reading can be traced.
 
-The test texts were the exception: Claude, a conversational-construct, wrote all twelve paragraphs and every phrase variant for this test. None were borrowed from other sources.
+The test texts were the exception: a conversational-construct wrote all twelve paragraphs and every phrase variant for this test. None were borrowed from other sources.
 
 | Technique | Used for |
 |---|---|

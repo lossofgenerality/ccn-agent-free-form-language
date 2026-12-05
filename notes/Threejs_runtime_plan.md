@@ -62,7 +62,7 @@ AI System Programming Laboratory
 
 ## Testing
 
-24. **In Claude's workspace:** three.js comes from npm, and headless Chrome runs and screenshots the pages, as it does for the net-diagram editor. WebGPU in headless Chrome may need flags; the WebGL 2 fallback always works.
+24. **In the cloud workspace:** three.js comes from npm, and headless Chrome runs and screenshots the pages, as it does for the net-diagram editor. WebGPU in headless Chrome may need flags; the WebGL 2 fallback always works.
 25. **Against Wolfram:** the same formulas evaluated in a notebook give the reference values.
 26. **On the owner's Mac:** only a final look on screen. There are no Editor locks, as there are with Unity.
 

@@ -64,7 +64,7 @@ AI System Programming Laboratory
 19. **On the owner's Mac:**
     1. the shell runs the owner's Blender 5 headless (`Blender -b --python test.py`) for automated tests;
     2. computer use checks the panel and the animation on screen.
-20. **In Claude's workspace:** the server, the messages and the nets can be tested under plain Python 3.11 and 3.13. Getting Blender itself there may not be possible, because its download site is probably outside the workspace's network access.
+20. **In the cloud workspace:** the server, the messages and the nets can be tested under plain Python 3.11 and 3.13. Getting Blender itself there may not be possible, because its download site is probably outside the workspace's network access.
 
 ## G. Order of work (proposed)
 

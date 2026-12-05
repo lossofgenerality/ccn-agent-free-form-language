@@ -29,7 +29,7 @@ nets/
   NetSpec.nb                 own nets: description → NetChain, training, ONNX
   netspec.py                 own nets: description → torch.nn, training, ONNX
 tests/
-  AgentScriptTest.nb         Wolfram tests, with stand-ins for cloud, Claude and GitHub
+  AgentScriptTest.nb         Wolfram tests, with stand-ins for cloud, the model and GitHub
   test_agent_script.py       the same cases, in Python
   cases/                     behaviour tests written once, run on both targets
 ```
@@ -69,12 +69,12 @@ read → match key words → take out code steps → merge layers → check → 
 2. **Check:**
    - each code step parses, and its `check with:` cases pass (on both languages when both are given);
    - each `own net:` has a trained net whose test score meets its `must score:` line (file 8);
-   - every Claude purpose used by the script is in its `uses Claude:` list.
+   - every model purpose used by the script is in its `uses model:` list.
 3. **Write three things:**
    - `policy.json`, which follows `policy.schema.json` and is the same for both targets;
-   - `guidance.md`, the spoken lines and the voice, given to Claude as its instructions;
+   - `guidance.md`, the spoken lines and the voice, given to the model as its instructions;
    - the compile report.
-4. **Free lines** that look like rules but don't match a key word are first offered to the line-reader net (file 8). If it isn't sure, they go to Claude with the purpose `compile`, and the call goes in the ledger. Whatever either one suggests is shown in the report for the author to accept. Nothing is turned into a rule silently.
+4. **Free lines** that look like rules but don't match a key word are first offered to the line-reader net (file 8). If it isn't sure, they go to the model with the purpose `compile`, and the call goes in the ledger. Whatever either one suggests is shown in the report for the author to accept. Nothing is turned into a rule silently.
 
 The policy file, in outline:
 
@@ -91,7 +91,7 @@ The policy file, in outline:
   "offTopicReply": "Nya! Tutu only knows about puzzles…",
   "answers": {"maxSentences": 3, "speak": true},
   "budget": {"perDay": null, "perMonth": null},
-  "claude": {"model": "claude-sonnet-5-5", "purposes": ["answers"]},
+  "model": {"id": "<model id>", "purposes": ["answers"]},
   "keepQuestions": "never",
   "steps": [{"name": "today's puzzle", "languages": ["Wolfram", "Python"], "seconds": 10}],
   "nets": [{"name": "topic gate", "file": "tutu-cat/topic-gate", "sureAbove": 0.9}]
@@ -105,7 +105,7 @@ This is one APIFunction, deployed like `CameraKernel`, with the same key check o
 | Mode | Who may use it | What it does |
 |---|---|---|
 | `wolfram` | CCN | evaluates code (as in Composite Eye) |
-| `chat` | CCN, Python host | forwards a Claude request, and writes the ledger record |
+| `chat` | CCN, Python host | forwards a model request, and writes the ledger record |
 | `ask` | pages | one visitor question, run through the policy (as `ewAsk` does today) |
 | `compile` | admin | compiles a script and returns the policy, guidance and report |
 | `try` | admin | the "Try it" box: `ask` with an unsaved script, nothing kept |
@@ -120,9 +120,9 @@ A question goes through `ask` like this:
 
 1. Load the merged policy for the page, which is cached and rebuilt when a script changes.
 2. Check the budget and the language.
-3. Run the topic-gate net if there is one. If it is sure the question is off topic, return the `offTopicReply` and write a ledger record with Claude *not* used.
+3. Run the topic-gate net if there is one. If it is sure the question is off topic, return the `offTopicReply` and write a ledger record with the model *not* used.
 4. Run the code steps the matching `when …:` line asks for.
-5. Call Claude through the same path as `chat` (purpose `answers`), with the guidance, the data the policy allows, and the search tool only if the policy allows it.
+5. Call the model through the same path as `chat` (purpose `answers`), with the guidance, the data the policy allows, and the search tool only if the policy allows it.
 6. Check the reply: length, language, clip ids, `never:` lines checked in code, and source marks. Then return it.
 
 ## 5. The Python target
@@ -132,11 +132,11 @@ The Python host is a small web service (Vercel works, as in the CCN Action Gatew
 - loads the same `policy.json` and `guidance.md` from the cloud;
 - runs Python code steps in a separate process with a time limit, and runs Wolfram steps through the kernel's `wolfram` mode;
 - runs own nets from their ONNX files (with `onnxruntime`), so it doesn't need PyTorch at run time;
-- calls Claude **only** through the kernel's `chat` mode, so the Claude key stays in the cloud and the call goes in the one ledger. Its own key for the kernel is set as a Vercel environment setting, never in the repo.
+- calls the model **only** through the kernel's `chat` mode, so the model key stays in the cloud and the call goes in the one ledger. Its own key for the kernel is set as a Vercel environment setting, never in the repo.
 
 ## 6. Tests
 
-- **Wolfram:** `AgentScriptTest.nb`, with stand-ins for the cloud, Claude and GitHub as in today's eye-witness kernel tests. Open it and evaluate it; its last cell shows the results.
+- **Wolfram:** `AgentScriptTest.nb`, with stand-ins for the cloud, the model and GitHub as in today's eye-witness kernel tests. Open it and evaluate it; its last cell shows the results.
 - **Python:** `pytest`, with the same stand-ins.
 - **Both targets:** each file in `tests/cases/` holds a script, a question, the stand-in reply, and the expected outcome (blocked, answered, which rule applied, the ledger record). Both runtimes must give the same outcome.
 - **First acceptance test:** today's eye-witness assistant written as `ccn-base.agent` plus `eye-witness.agent` must give exactly today's behaviour on the current kernel tests (file 4, step 1).

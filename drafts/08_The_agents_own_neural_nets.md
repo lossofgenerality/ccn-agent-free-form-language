@@ -4,11 +4,11 @@
 
 ## What they are, and what they aren't
 
-An **own net** is a small neural net that belongs to one agent and does one specific job. It is trained outside Claude (exogenous to it), on our own data, and can be trained and retrained in **Wolfram and in Python** from the same description.
+An **own net** is a small neural net that belongs to one agent and does one specific job. It is trained outside the model (exogenous to it), on our own data, and can be trained and retrained in **Wolfram and in Python** from the same description.
 
-Own nets don't replace the conversational-construct. Open answers in the agent's voice still come from Claude. What an own net offers, for the narrow jobs it suits:
+Own nets don't replace the conversational-construct. Open answers in the agent's voice still come from the model. What an own net offers, for the narrow jobs it suits:
 
-- **speed and cost:** many questions are settled without a Claude call;
+- **speed and cost:** many questions are settled without a model call;
 - **privacy:** the question doesn't leave the kernel or host;
 - **exactness:** it gives the same answer every time, and it can be tested and scored;
 - **it is ours:** it is trained on CCN's data, kept in our cloud, and has its history in our records.
@@ -21,11 +21,11 @@ Own nets don't replace the conversational-construct. Open answers in the agent's
 
 | Net | Agent | Job | What it does with the answer |
 |---|---|---|---|
-| topic gate | eye-witness, Tutu Cat | is the question on the script's topics? | off topic and sure: give the `offTopicReply`, with no Claude call |
+| topic gate | eye-witness, Tutu Cat | is the question on the script's topics? | off topic and sure: give the `offTopicReply`, with no model call |
 | language | all | which language is the question in? | checks `speaks:`, and chooses the reply language |
 | line reader | the compiler | which key word does a free line belong to, or is it guidance? | suggests a reading in the compile report (file 7); the author accepts it |
 | never check | Tutu Cat | does a question or reply touch a `never:` subject? | adds a check; never takes one away |
-| route | MAXIT, Laplacian Lab | which code step or derivation fits this question? | chooses the step; Claude still phrases the answer |
+| route | MAXIT, Laplacian Lab | which code step or derivation fits this question? | chooses the step; the model still phrases the answer |
 
 The **line reader** is the language's own net: it learns how CCN's authors write scripts, from the lines they have accepted in compile reports.
 
@@ -39,13 +39,13 @@ own net: topic gate
   shape: bytes 256, embedding 32, mean, 64, relu, 2
   learns from: file "topic-gate-examples.jsonl", labelled questions from the ledger
   must score: 0.97 on the held-out examples
-  used when: sure above 0.9; otherwise ask Claude
+  used when: sure above 0.9; otherwise ask the model
   trains in: Wolfram, Python
 ```
 
 - `shape:` uses the shared layer list below, so both trainers build the same net.
-- `must score:` comes with a held-out set. A net that scores lower doesn't compile, and the agent goes on working without it (Claude decides, as today).
-- `used when:` sets the line between the net deciding and Claude deciding. Each time it is crossed, the ledger records it (file 6, section 5).
+- `must score:` comes with a held-out set. A net that scores lower doesn't compile, and the agent goes on working without it (the model decides, as today).
+- `used when:` sets the line between the net deciding and the model deciding. Each time it is crossed, the ledger records it (file 6, section 5).
 
 ## One description, two trainers
 
@@ -95,11 +95,11 @@ Training uses random starting weights, so a net trained in Wolfram and one train
 
 1. **Examples we write**, in a file next to the script.
 2. **Lines the author has accepted** in compile reports (for the line reader).
-3. **Decisions Claude has already made**, taken from the ledger: for example, Claude answered a question as on topic and the visitor went on. This is allowed only where:
+3. **Decisions the model has already made**, taken from the ledger: for example, the model answered a question as on topic and the visitor went on. This is allowed only where:
    - the question text was kept under the script's `keep questions:` rule, and the CCN base allows it;
    - **the agent isn't for children**: Tutu Cat never learns from its chats;
-   - the use is in line with Anthropic's terms on using Claude's outputs to train models. Small task nets like these look to be fine, but we should check the current terms before step 9 of the plan (question 9 in file 5);
-   - labelling by Claude, when we ask for it, is a listed purpose (`label`) and goes in the ledger like any other call.
+   - the use is in line with the model provider's terms on using its outputs to train models. Small task nets like these look to be fine, but we should check the current terms before step 9 of the plan (question 9 in file 5);
+   - labelling by the model, when we ask for it, is a listed purpose (`label`) and goes in the ledger like any other call.
 
 ## GPU or CPU (for discussion)
 
@@ -107,7 +107,7 @@ Training uses random starting weights, so a net trained in Wolfram and one train
 
 - **Wolfram version B (`NetTrain`):** `TargetDevice -> "CPU"` is set explicitly, in `nets/SubjectNet.nb` and in every notebook the net diagram editor writes. That keeps the results reproducible and lets the notebooks run on any machine. A GPU in Wolfram needs a supported NVIDIA card, which a Mac does not have.
 - **Wolfram version A (our own code):** plain matrix arithmetic (`Dot`, `Exp`, `Total`), which runs on the CPU.
-- **Python (`python/ccn_nets`):** NumPy runs on the CPU only, both in Claude's workspace and on the owner's computer.
+- **Python (`python/ccn_nets`):** NumPy runs on the CPU only, both in the cloud workspace and on the owner's computer.
 
 **Why the CPU is enough for now.** The nets are small: SubjectNet has 65,634 weights and trains on 2,000 examples. It trains in about 1 second in Wolfram and 0.2 to 0.8 seconds in Python. At this size a GPU would bring little; moving the data onto it would cancel most of the gain.
 

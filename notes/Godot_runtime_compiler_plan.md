@@ -72,7 +72,7 @@ AI System Programming Laboratory
 
 ### I. Testing
 
-31. **In Claude's workspace:** the compile service, the security check and the reload are plain .NET, so they can be tested under .NET 10 there, using the Roslyn that comes with the SDK.
+31. **In the cloud workspace:** the compile service, the security check and the reload are plain .NET, so they can be tested under .NET 10 there, using the Roslyn that comes with the SDK.
 32. **Godot itself:** the Linux .NET build of Godot can probably be fetched from GitHub and run headless there for tests. To be checked.
 33. **On the owner's Mac:**
     1. the shell writes files and runs Godot headless;
