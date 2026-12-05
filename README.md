@@ -6,6 +6,8 @@ Each script is compiled on the CCN kernel into rules the kernel enforces and gui
 
 ## Status
 
+Top priority: `TODO.md`, item 1, the split between an agent's base model and the layer CCN adds.
+
 Drafts for comment, in `drafts/`:
 
 1. `01_Purpose_and_principles.md`
