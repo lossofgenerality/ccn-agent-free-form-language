@@ -4,7 +4,7 @@
 
 Licence in each file: VRM Public License 1.0 with CC BY-NC-SA 4.0. © Computational Classnotes.
 
-The text in this folder was written by Claude for Computational Classnotes and is not training data for CCN's models.
+The text in this folder was written by an AI-model for Computational Classnotes and is not training data for CCN's models.
 
 ---
 © Computational Classnotes · CC BY-NC-SA 4.0
