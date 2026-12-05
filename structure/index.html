@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Form · A fugue grows a life-form</title>
+<!-- © Computational Classnotes · CC BY-NC-SA 4.0 -->
+<style>
+  :root { --ink:#f2f4f7; --mute:#9aa5b4; --orange:#fa8f2b; --teal:#2ff0de; --bg:#0b0f17; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--ink); font-family:"IBM Plex Sans", system-ui, sans-serif; overflow:hidden; }
+  #view { position:fixed; inset:0; width:100vw; height:100vh; display:block; }
+  header { position:fixed; top:14px; left:16px; display:flex; gap:14px; align-items:flex-start; pointer-events:none; }
+  header img { width:150px; height:auto; }
+  header .t { margin-top:6px; }
+  header h1 { margin:0; font:700 20px/1.2 "Bricolage Grotesque", system-ui, sans-serif; letter-spacing:.2px; }
+  header p { margin:3px 0 0; font-size:13px; color:var(--mute); }
+  #section { position:fixed; top:22px; right:20px; text-align:right; font-size:14px; color:var(--mute); max-width:40vw; pointer-events:none; }
+  #section b { display:block; color:var(--ink); font:700 16px "Bricolage Grotesque", system-ui, sans-serif; }
+  #section .jhk { display:block; margin-top:6px; color:var(--orange); font-size:22px; letter-spacing:1px; }
+  #script { position:fixed; left:16px; top:120px; width:min(380px, 42vw); max-height:calc(100vh - 260px); display:flex; flex-direction:column; gap:8px; background:rgba(14,19,29,.78); border:1px solid #232c3b; border-radius:12px; padding:10px 12px; backdrop-filter:blur(6px); font-size:13px; }
+  #script.closed textarea, #script.closed #report, #script.closed .row { display:none; }
+  #script h2 { margin:0; font:700 14px "Bricolage Grotesque", system-ui, sans-serif; display:flex; justify-content:space-between; align-items:center; cursor:pointer; }
+  #script textarea { width:100%; box-sizing:border-box; min-height:150px; resize:vertical; background:#0f1520; color:var(--ink); border:1px solid #2e3a4d; border-radius:8px; padding:8px; font:12.5px/1.45 "IBM Plex Mono", ui-monospace, monospace; }
+  #report { overflow:auto; white-space:pre-wrap; font:11.5px/1.45 "IBM Plex Mono", ui-monospace, monospace; color:#c8d0dc; max-height:30vh; }
+  #report .ok { color:#7fe3a1; } #report .warn { color:#f0c36b; } #report .no { color:#8892a0; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  #bar { position:fixed; left:12px; right:12px; bottom:34px; display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; background:rgba(14,19,29,.78); border:1px solid #232c3b; border-radius:12px; padding:10px 14px; font-size:13px; backdrop-filter:blur(6px); }
+  select, button, input[type=text] { background:#161d2a; color:var(--ink); border:1px solid #2e3a4d; border-radius:8px; padding:5px 9px; font:inherit; }
+  button { cursor:pointer; }
+  button.primary { background:var(--orange); color:#17202b; border-color:var(--orange); font-weight:700; min-width:74px; }
+  #scrub { flex:1 1 220px; accent-color:var(--orange); }
+  #clock { font-variant-numeric:tabular-nums; color:var(--mute); min-width:84px; }
+  #subject { width:230px; }
+  #msg { color:var(--teal); }
+  footer { position:fixed; left:16px; right:16px; bottom:8px; font-size:11px; color:#6f7b8c; display:flex; justify-content:space-between; gap:10px; pointer-events:none; }
+  body.capture #bar, body.capture #script, body.capture footer .ui { display:none; }
+  @media (max-width: 720px) { #script { top:auto; bottom:150px; width:auto; right:12px; max-height:40vh; } header img { width:110px; } #section { max-width:50vw; } }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<canvas id="view"></canvas>
+<header>
+  <img src="ccn-brand-stacked-on-dark.png" alt="Computational Classnotes">
+  <div class="t"><h1>A fugue grows a life-form</h1><p>Free Form Language · structure phrases</p></div>
+</header>
+<div id="section"></div>
+
+<section id="script">
+  <h2 id="scriptHead">The phrases <span id="fold">−</span></h2>
+  <textarea id="phrases" spellcheck="false"></textarea>
+  <div class="row"><button id="readBtn">Read and grow</button><select id="preset" title="Example scripts"></select></div>
+  <div id="report"></div>
+</section>
+
+<div id="bar">
+  <button id="play" class="primary">Play</button>
+  <input id="scrub" type="range" min="0" max="1000" value="0">
+  <span id="clock">0:00 / 0:00</span>
+  <label>Fugue <select id="fugue">
+    <option value="fugues/fugue-D-minor-4v.json">D minor, 4 voices (the Art of Fugue subject)</option>
+    <option value="fugues/fugue-C-major.json">C major</option>
+    <option value="fugues/fugue-from-3-notes.json">From 3 notes (G major)</option>
+    <option value="none">No fugue: Dara's five seeds</option>
+    <option value="own">Your own subject…</option>
+  </select></label>
+  <input id="subject" type="text" placeholder="D4 A4 F4 D4 C#4 D4 E4 F4:2" style="display:none" title="Notes as in the Fugue Composer: C4, F#4:0.5, Bb3:2">
+  <label>Sound <select id="sound"><option value="organ">Pipe organ</option><option value="piano">Grand piano</option><option value="harpsichord">Harpsichord</option><option value="strings">String quartet</option></select></label>
+  <label><input id="drums" type="checkbox"> drums</label>
+  <label>Tempo <input id="tempo" type="range" min="60" max="160" value="96" style="width:90px"> <span id="tempoLbl">96</span></label>
+  <label><input id="autocam" type="checkbox" checked> slow camera</label>
+  <span id="msg"></span>
+</div>
+<footer><span>© Computational Classnotes · CC BY-NC-SA 4.0 · <span id="credit"></span></span><span class="ui">Dara O Shayda and Hikari Noor Hoshino · AI System Programming Laboratory · build <span id="build"></span></span></footer>
+
+<script src="ff-structure.js"></script>
+<script type="module" src="structure-page.js"></script>
+</body>
+</html>
