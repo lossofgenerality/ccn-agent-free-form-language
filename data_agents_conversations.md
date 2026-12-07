@@ -30,9 +30,9 @@
 
 **Hikari Noor Hoshino:** Set out a fresh-start design for our own Roslyn-based run-time compiler for Unity.
 
-**Owner:** we discuss 8-9 later. If I open a Unity Editor on my mac can you do these items on your own?
+**Owner:** we discuss 8-9 later. If I open a Unity Editor on my computer can you do these items on your own?
 
-**Hikari Noor Hoshino:** Explained what could be done on the owner's Mac through computer use, and what needs the owner.
+**Hikari Noor Hoshino:** Explained what could be done on the owner's computer through computer use, and what needs the owner.
 
 **Owner:** Ok fine. Place these Unity discussions in a .md note and remind me to discuss Fri night
 
@@ -244,7 +244,7 @@
 
 5. The new rules now in force for this project:
    a. this conversation record, in each repository worked on, pushed with the work;
-   b. working files in `/Volumes/Seagate Portable Drive/noor`;
+   b. working files in the `noor` folder of the owner's working drive;
    c. repositories named as "GitHub" and their short name;
    d. longer replies numbered by paragraph and lettered within, without bullet points;
    e. TODO items kept in `TODO.md`.
@@ -296,7 +296,7 @@
 
 6. Three faults were found and fixed along the way.
    a. JSON with ⨁ or Δ was double-encoded, which would have garbled every Unicode answer; it now travels as ExportByteArray.
-   b. A plain-string notebook cell lost a `{` on import, so both notebooks are in boxes, made by the front end on your Mac, and checked to read back as the same code.
+   b. A plain-string notebook cell lost a `{` on import, so both notebooks are in boxes, made by the notebook front end, and checked to read back as the same code.
    c. My first sandbox wrongly refused DeleteCases, StartOfString, Distribute and GenerateConditions.
 
 7. What you need to do.
@@ -304,7 +304,7 @@
    b. Set the pass key in `kernel/ff_netlabkernel.nb` and evaluate its one cell.
    c. Run `res = taExam["<pass key>"]` in `kernel/ta_exam.nb`; its score becomes the TA's published score.
 
-8. Access to `/Volumes/Seagate Portable Drive/noor` was refused in this session, so the two notebooks are in GitHub ccn-net-lab `kernel/` only; I can copy them to the drive once access is granted.
+8. Access to the `noor` folder of the owner's working drive was refused in this session, so the two notebooks are in GitHub ccn-net-lab `kernel/` only; I can copy them to the drive once access is granted.
 
 9. Everything is pushed: GitHub ccn-net-lab, ccn-nets, monoid-algebra-nets, ccn-agent-free-form-language and ccn-hoshino-and-colleagues.
 
@@ -312,7 +312,7 @@
 
 **Hikari Noor Hoshino:**
 
-1. NetLabKernel does not exist in the Wolfram Cloud yet. So far it is only a notebook: `kernel/ff_netlabkernel.nb` in GitHub ccn-net-lab, https://github.com/lossofgenerality/ccn-net-lab/blob/main/kernel/ff_netlabkernel.nb. It is not on your Mac or in the Cloud, because I write nothing to the Cloud and my access to the Seagate drive was refused.
+1. NetLabKernel does not exist in the Wolfram Cloud yet. So far it is only a notebook: `kernel/ff_netlabkernel.nb` in GitHub ccn-net-lab, https://github.com/lossofgenerality/ccn-net-lab/blob/main/kernel/ff_netlabkernel.nb. It is not on your computer or in the Cloud, because I write nothing to the Cloud and my access to the working drive was refused.
 
 2. What it is. It is the TA's back end, built like LaplacianLabKernel: one deployed APIFunction that relays the TA's conversation to the chat service, with the key kept privately in the Cloud, and runs the TA's Wolfram code in a sandbox.
 
@@ -324,9 +324,9 @@
 
 4. Until then, the "Ask the TA" panels load but cannot answer.
 
-**Owner** (23:38): you have access to /Volumes/Seagate Portable Drive/noor
+**Owner** (23:38): you have access to the noor folder of my working drive
 
-**Hikari Noor Hoshino:** Asked for the folder, which was granted, and copied `ff_netlabkernel.nb`, `ta_exam.nb` and their README to `/Volumes/Seagate Portable Drive/noor/ccn-net-lab/kernel/`. Open `ff_netlabkernel.nb` there to deploy NetLabKernel.
+**Hikari Noor Hoshino:** Asked for the folder, which was granted, and copied `ff_netlabkernel.nb`, `ta_exam.nb` and their README to the `noor/ccn-net-lab/kernel/` folder of the owner's working drive. Open `ff_netlabkernel.nb` there to deploy NetLabKernel.
 
 **Owner** (23:44): thank you, what does ff_netlabkernel.nb do in a brief statement
 
@@ -366,7 +366,7 @@ Nothing is written anywhere; the results appear only in the notebook. Run it wit
 
 **Owner** (00:04): I need to pause here.
 
-**Hikari Noor Hoshino:** Paused. Everything is pushed and recorded. When we resume, the next step is yours: deploy NetLabKernel from `ff_netlabkernel.nb`, on the Seagate drive in `noor/ccn-net-lab/kernel/`, and then run the examination. Friday 27 November at 20:00 is the discussion of Unity, Godot, Blender and three.js.
+**Hikari Noor Hoshino:** Paused. Everything is pushed and recorded. When we resume, the next step is yours: deploy NetLabKernel from `ff_netlabkernel.nb`, on the working drive in `noor/ccn-net-lab/kernel/`, and then run the examination. Friday 27 November at 20:00 is the discussion of Unity, Godot, Blender and three.js.
 
 **Owner** (00:05): go here https://lossofgenerality.github.io/ccn-nets/ and tell me this TA deals with which project
 
