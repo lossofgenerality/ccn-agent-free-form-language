@@ -78,7 +78,7 @@ AI System Programming Laboratory
 
 ## Worth a look before Friday
 
-32. Google's open-source Three-Live (announced 3 November 2026, not an official Google product) runs AI-written three.js code in an on-device sandbox and turns it into glTF and USDZ for the web, Android and Apple devices. It bears on the deferred question of code from strangers.
+32. The open-source Three-Live (announced 3 November 2026) runs AI-written three.js code in an on-device sandbox and turns it into glTF and USDZ for the web, Android and Apple devices. It bears on the deferred question of code from strangers.
 
 ## Sources
 
