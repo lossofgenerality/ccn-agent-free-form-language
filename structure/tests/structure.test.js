@@ -105,4 +105,66 @@ check('every example script in the page reads cleanly', () => {
   for (const s of scripts) { const r = FF.read(s); assert.strictEqual(r.report.filter(x => x.setAside).length, 0, FF.reportText(r.report)); }
 });
 
+const PLAY = LIFE + '\nMochi and Onigiri dance on it and make mischief.';
+
+check('Mochi and Onigiri: the phrases switch them on, cast them and switch them off', () => {
+  assert.strictEqual(FF.read(LIFE).program.creatures, false);
+  const r = FF.read(PLAY);
+  assert.ok(r.program.creatures && r.program.mischief);
+  assert.ok(!r.report.some(x => x.hits && x.hits.some(h => h.warnings.length)), FF.reportText(r.report));
+  const c = FF.read('Mochi rides the alto and Onigiri rides the tenor.').program;
+  assert.deepStrictEqual(c.cast, { mochi: 1, onigiri: 2 });
+  assert.strictEqual(FF.read(PLAY + '\nWithout mischief.').program.mischief, false);
+  assert.strictEqual(FF.read(PLAY + '\nWithout Mochi and Onigiri.').program.creatures, false);
+  assert.strictEqual(FF.grow(FF.read(LIFE).program, fugue('fugue-C-major')).creatures, null);
+});
+
+check('the dance: the same fugue always gives the same dance; Mochi on the soprano, Onigiri on the voice that enters first', () => {
+  const p = FF.read(PLAY).program, f = fugue('fugue-D-minor-4v');
+  const a = FF.grow(p, f), b = FF.grow(p, f);
+  assert.strictEqual(JSON.stringify(a.creatures), JSON.stringify(b.creatures));
+  const [m, o] = a.creatures.cast;
+  assert.strictEqual(m.name + m.voice, 'MochiSoprano');
+  assert.strictEqual(o.name + o.voice, 'OnigiriAlto');   // the D minor fugue's subject enters in the alto
+});
+
+check('the dance: hops land on spheres already grown, in time order, never both on one sphere at once', () => {
+  for (const name of ['fugue-D-minor-4v', 'fugue-C-major', 'fugue-from-3-notes']) {
+    const g = FF.grow(FF.read(PLAY).program, fugue(name)), D = g.creatures;
+    for (const c of D.cast) {
+      assert.ok(c.path.length > 20, name + ' ' + c.name + ' hardly dances');
+      c.path.forEach((h, i) => {
+        const s = g.spheres[h.sphere];
+        assert.ok(s.t <= h.t + 1e-9, `${name}: ${c.name} lands on a sphere before it grows`);
+        assert.deepStrictEqual(h.p, [s.p[0], s.p[1], +(s.p[2] + s.r).toFixed(3)].map(x => Math.round(x * 1000) / 1000));
+        if (i) assert.ok(h.t >= c.path[i - 1].t - 1e-9, `${name}: ${c.name}'s hops out of order`);
+        assert.ok(h.t + h.dur <= g.duration);
+      });
+    }
+    const at = (c, t) => { let k = -1; for (let i = 0; i < c.path.length; i++) if (c.path[i].t <= t) k = i; return k < 0 ? null : c.path[k].sphere; };
+    for (let t = 2; t < g.duration; t += 0.25) { const x = at(D.cast[0], t), y = at(D.cast[1], t); assert.ok(x == null || x !== y, `${name}: both on sphere ${x} at ${t}`); }
+  }
+});
+
+check('the mischief: kicks, rings, naps, the stretto swap and the bow, all inside the piece', () => {
+  const g = FF.grow(FF.read(PLAY).program, fugue('fugue-D-minor-4v')), E = g.creatures.events;
+  const kinds = new Set(E.map(e => e.kind));
+  for (const k of ['kick', 'nap', 'swap', 'bow']) assert.ok(kinds.has(k), 'no ' + k);
+  for (const e of E) {
+    assert.ok(e.t0 < e.t1 && e.t1 <= g.duration + 1e-9, JSON.stringify(e));
+    if (e.kind === 'kick') assert.ok(g.spheres[e.sphere].t <= e.t0, 'a kick at a sphere not yet grown');
+    if (e.kind === 'ring') assert.ok(g.motifs[e.motif].t <= e.t0);
+  }
+  const swap = E.find(e => e.kind === 'swap');
+  assert.ok(/stretto/i.test(g.sections.find(s => Math.abs(s.t - swap.t0) < 1e-6).text));
+  assert.ok(FF.grow(FF.read(PLAY + '\nWithout mischief.').program, fugue('fugue-D-minor-4v')).creatures.events.every(e => e.kind === 'bow'));
+  const g3 = FF.grow(FF.read(PLAY).program, fugue('fugue-C-major'));
+  assert.ok(g3.creatures.events.some(e => e.kind === 'ring'));
+});
+
+check('the dance with no fugue: they hop on the plain clock of steps', () => {
+  const g = FF.grow(FF.read("Seed five organisms inside a sphere of radius 10. Grow for 26 steps. Mochi and Onigiri dance on it.").program);
+  assert.ok(g.creatures.cast.every(c => c.path.length > 10));
+});
+
 console.log(`\n${passed} checks passed`);

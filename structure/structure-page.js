@@ -3,8 +3,9 @@
 // Dara O Shayda and Hikari Noor Hoshino (星野ヌール), AI System Programming Laboratory.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { loadCast, Cast } from './structure-creatures.js';
 
-const APP_BUILD = '2026.12.05-1500';
+const APP_BUILD = '2026.12.05-1900';
 const FF = window.FFStructure;
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -23,7 +24,16 @@ After a while (t > 10), the branches split; each new stretto entry sprouts a new
 The subject places a motif.
 Transposition becomes rotation, by 8 degrees per semitone.
 Augmentation becomes scale.
+Mochi and Onigiri dance on it and make mischief.
 The same fugue always grows the same creature.`,
+  'Mochi and Onigiri at play': `Each voice is one organism, inside a sphere of radius 9.
+It lays down a trail of shrinking spheres; each note becomes a growth step.
+It turns by a seeded coin flip; after t > 10 the branches split; stretto overlaps branches.
+The subject places a motif.
+Mochi rides the soprano and Onigiri rides the bass.
+They make mischief.
+Stillness between cuts.
+The slow resheathing on the final chord.`,
   'A sword kata: jo-ha-kyū': `The structure is a life-form.
 Each voice is one organism, inside a sphere of radius 8.
 Each note becomes a growth step, and it lays down a trail of shrinking spheres in red and white.
@@ -67,10 +77,12 @@ const shell = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.Mesh
 const world = new THREE.Group(); world.rotation.x = -Math.PI / 2; scene.add(world);   // the engine is z-up
 let creature = null, mirror = null, G = null, F = null;
 const GEO = { sphere: new THREE.SphereGeometry(1, 18, 12), cube: new THREE.BoxGeometry(1, 1, 1), torus: new THREE.TorusGeometry(0.9, 0.32, 10, 24) };
+let cast = null;   // Mochi and Onigiri, loaded once when a script first asks for them
 let parts = [];        // { mesh, list } for each shape: instances ordered by time
 let tipMarks = [], motifMeshes = [], restHalos = [], drawLine = null;
 
 function disposeCreature() {
+  if (cast) cast.release();
   for (const g of [creature, mirror]) if (g) { world.remove(g); g.traverse(o => { if (o.material) o.material.dispose?.(); if (o.geometry && !Object.values(GEO).includes(o.geometry)) o.geometry.dispose?.(); }); }
   creature = mirror = null; parts = []; tipMarks = []; motifMeshes = []; restHalos = []; drawLine = null;
 }
@@ -120,6 +132,7 @@ function build(g) {
   creature.add(shell); shell.scale.setScalar(g.program.sphere);
   creature.position.set(...g.centre.map(x => -x));   // the creature turns about its own centre
   // a mirror fugue grows a mirrored structure: the same growth, reflected, beside it
+  flatten(g);
   if (g.program.mirror) {
     const off = g.extent * 0.75;
     creature.position.x += off;
@@ -131,6 +144,9 @@ function build(g) {
     }
   }
   sections = g.sections;
+  // Mochi and Onigiri: they stand on the spheres, so they need to find each sphere's instance
+  const where = new Map(); for (const p of parts) p.list.forEach((s, i) => where.set(s, { mesh: p.mesh, idx: i }));
+  if (cast) cast.attach(g, creature.position, { instanceOf: i => where.get(g.spheres[i]) || null, rings: motifMeshes });
   // how far the growth reaches from the centre, second by second, so the camera keeps it in view
   reach = []; const all = g.spheres.slice().sort((a, b) => a.t - b.t); let k = 0, m = 8;
   for (let sec = 0; sec <= Math.ceil(g.duration) + 1; sec++) {
@@ -139,6 +155,22 @@ function build(g) {
   }
 }
 let reach = [];
+// For the close view on the sphere: a tilt that lays the creature's thinnest direction upright, so that
+// its long reach lies across the wide screen, and the camera then frames everything grown so far.
+const flatQ = new THREE.Quaternion(), baseQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2), spinQ = new THREE.Quaternion();
+function flatten(g) {
+  const pts = g.spheres.map(s => [s.p[0] - g.centre[0], s.p[1] - g.centre[1], s.p[2] - g.centre[2]]);
+  const C = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+  for (const p of pts) for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) C[i][j] += p[i] * p[j];
+  const mulv = v => C.map(row => row[0] * v[0] + row[1] * v[1] + row[2] * v[2]);
+  const norm = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); };
+  let e1 = [0.6, 0.5, 0.62]; for (let k = 0; k < 60; k++) e1 = norm(mulv(e1));
+  let e2 = norm([e1[1], -e1[0], 0.3]);
+  for (let k = 0; k < 60; k++) { e2 = mulv(e2); const d = e2[0] * e1[0] + e2[1] * e1[1] + e2[2] * e1[2]; e2 = norm(e2.map((x, i) => x - d * e1[i])); }
+  const e3 = new THREE.Vector3(...e1).cross(new THREE.Vector3(...e2)).normalize();   // the thinnest direction
+  flatQ.setFromUnitVectors(e3, new THREE.Vector3(0, 0, 1));
+}
+const camDist = { d: null };
 function reachAt(t) { const i = Math.max(0, Math.min(reach.length - 2, Math.floor(t))), f = Math.min(1, Math.max(0, t - i)); return reach.length ? reach[i] + (reach[i + 1] - reach[i]) * f : 20; }
 
 // ------------------------------------------------------------------ time
@@ -173,6 +205,7 @@ function setTime(t) {
     h.visible = on;
     if (on) { const k = Math.min(1, (t - r.t0) / 0.3) * Math.min(1, (r.t1 + 0.3 - t) / 0.3); h.material.opacity = 0.22 * k; h.scale.setScalar(1.1 + 0.35 * Math.sin((t - r.t0) * 3.2)); }
   }
+  if (cast) cast.update(t);
   if (drawLine) { const d = t - G.draw.t; drawLine.material.opacity = d < 0 ? 0 : d < 0.12 ? d / 0.12 : Math.max(0, 1 - (d - 0.12) / 1.4); }
   // the life-form breathes; the whole creature turns slowly, and on the final chord it settles (nōtō)
   const P = G.program;
@@ -182,7 +215,9 @@ function setTime(t) {
     spin = 0.05 * G.noto.t0 + 0.05 * (G.noto.t1 - G.noto.t0) * (d - d * d / 2);
   }
   const breath = P.lifeform ? 1 + 0.012 * Math.sin(t * 1.4) : 1;
-  world.rotation.z = spin; world.scale.setScalar(breath);
+  if ($('follow').value === 'sphere') { spinQ.setFromAxisAngle(new THREE.Vector3(0, 0, 1), spin); world.quaternion.copy(baseQ).multiply(spinQ).multiply(flatQ); }
+  else world.rotation.set(-Math.PI / 2, 0, spin);
+  world.scale.setScalar(breath);
   key.intensity = G.noto && t > G.noto.t0 ? 2.2 - 0.7 * Math.min(1, (t - G.noto.t0) / (G.noto.t1 - G.noto.t0)) : 2.2;
   // captions: the section, and where we are in jo-ha-kyū
   let sec = null; for (const s of sections) if (s.t <= t + 0.01) sec = s;
@@ -190,13 +225,43 @@ function setTime(t) {
   const noto = G.noto && t > G.noto.t0 ? '<span class="jhk">納刀 nōtō</span>' : '';
   $('section').innerHTML = sec ? `<b>${sec.text.split(':')[0]}</b>${sec.text.split(':').slice(1).join(':')}${noto || (P.johakyu ? `<span class="jhk">${JHK[sec.phase]}</span>` : '')}` : (G.draw && t >= G.draw.t ? '<span class="jhk">抜き付け nukitsuke</span>' : '');
   $('clock').textContent = `${fmt(t)} / ${fmt(G.duration)}`;
-  if (CAPTURE || $('autocam').checked) {
+  const follow = $('follow').value, fp = follow === 'sphere' ? shell.getWorldPosition(new THREE.Vector3()) : follow !== 'all' && cast ? cast.worldPosition(follow, new THREE.Vector3()) : null;
+  if (follow === 'sphere' && (CAPTURE || $('autocam').checked)) {   // close on the seed sphere and all that has grown, nothing cut off
+    world.updateMatrixWorld(true);
+    const a = 0.6 + 0.12 * t * 0.25, dir = new THREE.Vector3(Math.sin(a), 0.36, Math.cos(a)).normalize();
+    const f = dir.clone().negate(), r = new THREE.Vector3().crossVectors(f, new THREE.Vector3(0, 1, 0)).normalize(), u = new THREE.Vector3().crossVectors(r, f);
+    const tanV = Math.tan(camera.fov * Math.PI / 360) * 0.86, tanH = tanV * camera.aspect;   // a margin for the captions
+    const pts = [], v = new THREE.Vector3();
+    const ps = G.program.sphere;
+    for (const d of [[ps, 0, 0], [-ps, 0, 0], [0, ps, 0], [0, -ps, 0], [0, 0, ps], [0, 0, -ps]]) pts.push([v.set(...d).applyMatrix4(creature.matrixWorld).clone(), 0]);
+    const grown = G.spheres, n = countUpTo(grown, t), step = Math.max(1, Math.ceil(n / 500)), sc = world.scale.x;
+    for (let i = 0; i < n; i += step) pts.push([v.set(...grown[i].p).applyMatrix4(creature.matrixWorld).clone(), grown[i].r * sc]);
+    if (cast) for (const id of ['mochi', 'onigiri']) { const w = cast.worldPosition(id, new THREE.Vector3()); if (w) { pts.push([w, cast.height * 0.6]); pts.push([w.clone().add(new THREE.Vector3(0, cast.height * 1.1, 0)), cast.height * 0.4]); } }
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (const [p, rr] of pts) { const x = p.dot(r), y = p.dot(u), z = p.dot(f); x0 = Math.min(x0, x - rr); x1 = Math.max(x1, x + rr); y0 = Math.min(y0, y - rr); y1 = Math.max(y1, y + rr); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+    const T = r.clone().multiplyScalar((x0 + x1) / 2).add(u.clone().multiplyScalar((y0 + y1) / 2)).add(f.clone().multiplyScalar((z0 + z1) / 2));
+    let D = 10;
+    for (const [p, rr] of pts) { const q = p.clone().sub(T), x = Math.abs(q.dot(r)) + rr, y = Math.abs(q.dot(u)) + rr, z = q.dot(f) - rr; D = Math.max(D, x / tanH - z, y / tanV - z); }
+    D *= 1.04;
+    const first = camDist.d == null || CAPTURE && Math.abs(t - (camDist.t ?? -9)) > 0.5;
+    camDist.d = first ? D : (D > camDist.d ? D : camDist.d + (D - camDist.d) * 0.04); camDist.t = t;
+    camTarget.copy(first ? T : camTarget.lerp(T, 0.12));
+    scene.fog.density = 0.3 / (camDist.d * 1.6);
+    camera.position.copy(camTarget).addScaledVector(dir, camDist.d); controls.target.copy(camTarget); camera.lookAt(camTarget);
+  } else if (fp && (CAPTURE || $('autocam').checked)) {   // close on one of them: the camera circles slowly round it
+    const R = cast.height * 5, a = 0.6 + 0.12 * t * 0.25;
+    fp.y += cast.height * 0.6;   // the middle of the body, with room for a hop above
+    camTarget.lerp(fp, camTarget.distanceTo(fp) > R * 3 ? 1 : 0.12);
+    scene.fog.density = 0.3 / (R * 6);
+    camera.position.set(camTarget.x + R * Math.sin(a), camTarget.y + R * 0.55, camTarget.z + R * Math.cos(a)); controls.target.copy(camTarget); camera.lookAt(camTarget);
+  } else if (CAPTURE || $('autocam').checked) {
     const half = Math.min(camera.fov / 2, Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect) * 180 / Math.PI) * Math.PI / 180;
     const R = Math.max(18, reachAt(t) * (G.program.mirror ? 1.9 : 1) / Math.sin(half)) * 1.05, a = 0.6 + 0.12 * t * 0.25;
     scene.fog.density = 0.3 / R;
     camera.position.set(R * Math.sin(a), R * 0.42 + 4 * Math.sin(t * 0.13), R * Math.cos(a)); controls.target.set(0, 0, 0); camera.lookAt(0, 0, 0);
   }
 }
+const camTarget = new THREE.Vector3();
 const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 // ------------------------------------------------------------------ reading and growing
@@ -225,9 +290,15 @@ async function regrow() {
   showReport(r.report);
   try { F = await loadFugue(); } catch (e) { $('msg').textContent = 'Could not make the fugue: ' + e.message; return; }
   G = FF.grow(r.program, F, { bpm: +$('tempo').value });
+  if (G.creatures && !cast) await ensureCast();
   build(G);
   setTime(0);
   window.FFS.growth = G;
+}
+let castLoading = null;
+function ensureCast() {
+  if (!castLoading) castLoading = loadCast().then(v => { cast = new Cast(world, v); }).catch(e => { $('msg').textContent = 'Mochi and Onigiri could not be loaded: ' + e.message; });
+  return castLoading;
 }
 $('readBtn').onclick = regrow;
 $('preset').onchange = () => { $('phrases').value = PRESETS[$('preset').value]; if (/five seeds/.test($('preset').value)) $('fugue').value = 'none'; else if ($('fugue').value === 'none') $('fugue').value = 'fugues/fugue-D-minor-4v.json'; regrow(); };
@@ -239,9 +310,9 @@ $('scriptHead').onclick = () => { $('script').classList.toggle('closed'); $('fol
 
 // ------------------------------------------------------------------ sound (the Fugue Composer's recorded instruments)
 const SMP = { base: COMPOSER + 'ui/samples/', man: null, buf: {} };
-const ENS = { organ: () => 'organ', piano: () => 'piano', harpsichord: () => 'harpsichord', strings: v => ({ Soprano: 'violin', Alto: 'violin', Tenor: 'viola', Bass: 'cello' })[v] || 'viola' };
-const LEVEL = { piano: 0.55, harpsichord: 0.42, organ: 0.3, violin: 0.4, viola: 0.42, cello: 0.45 };
-const REL = { piano: 0.35, harpsichord: 0.12, organ: 0.09 };
+const ENS = { organ: () => 'organ', piano: () => 'piano', harpsichord: () => 'harpsichord', strings: v => ({ Soprano: 'violin', Alto: 'violin', Tenor: 'viola', Bass: 'cello' })[v] || 'viola', rock: v => v === 'Bass' ? 'bass' : 'eguitar' };
+const LEVEL = { piano: 0.55, harpsichord: 0.42, organ: 0.3, violin: 0.4, viola: 0.42, cello: 0.45, bass: 0.62, eguitar: 0.36 };
+const REL = { piano: 0.35, harpsichord: 0.12, organ: 0.09, bass: 0.08, eguitar: 0.12 };
 const DRUM_LEVEL = { kick: 0.7, snare: 0.55, hat: 0.26, ohat: 0.24, crash: 0.3 };
 async function loadSound(ens, drums, ctx) {
   if (!SMP.man) SMP.man = await (await fetch(SMP.base + 'manifest_v002.json')).json();
@@ -345,7 +416,7 @@ async function renderWav(ens = 'organ', drums = false) {
 $('play').onclick = () => playing ? stop() : play();
 $('scrub').oninput = () => { if (playing) stop(); setTime(+$('scrub').value / 1000 * G.duration); };
 $('sound').onchange = () => { stop(); credit(); };
-function credit() { $('credit').textContent = { piano: 'Piano: Salamander Grand Piano V3, Alexander Holm (CC BY 3.0)', organ: 'Organ and drums: VCSL, Karoryfer (CC0)', harpsichord: 'Harpsichord: VCSL (CC0)', strings: 'Strings: VSCO 2 CE (CC0)' }[$('sound').value]; }
+function credit() { $('credit').textContent = { piano: 'Piano: Salamander Grand Piano V3, Alexander Holm (CC BY 3.0)', organ: 'Organ and drums: VCSL, Karoryfer (CC0)', harpsichord: 'Harpsichord: VCSL (CC0)', strings: 'Strings: VSCO 2 CE (CC0)', rock: 'Guitar, bass guitar and drums: Karoryfer Samples (CC0)' }[$('sound').value]; }
 credit();
 
 // ------------------------------------------------------------------ the loop
@@ -368,6 +439,10 @@ function loop() {
 window.FFS = { FF, growth: null };
 if (params.get('preset') && PRESETS[params.get('preset')]) { $('preset').value = params.get('preset'); $('phrases').value = PRESETS[params.get('preset')]; }
 if (params.get('fugue')) $('fugue').value = params.get('fugue');
+if (params.get('view')) $('follow').value = params.get('view');
+if (params.get('sound')) { $('sound').value = params.get('sound'); credit(); }
+if (params.has('drums')) $('drums').checked = true;
+if (params.get('tempo')) { $('tempo').value = params.get('tempo'); $('tempoLbl').textContent = $('tempo').value; }
 if (params.get('phrases')) $('phrases').value = params.get('phrases');
 const ready = regrow();
 loop();

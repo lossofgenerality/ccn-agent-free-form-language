@@ -2,7 +2,7 @@
 
 # Structure phrases: a recipe for growing a life-form from a fugue
 
-*Dara O Shayda and Hikari Noor Hoshino (星野ヌール), AI System Programming Laboratory. Last updated 5 December 2026, 15:00 UTC.*
+*Dara O Shayda and Hikari Noor Hoshino (星野ヌール), AI System Programming Laboratory. Last updated 5 December 2026, 19:00 UTC.*
 
 1. **What this is for.** A grammar of the Free Form Language in which each plain phrase is a production of a growth grammar. The phrases are read into a program; the program grows a 3D structure, a life-form, from a fugue of the Fugue Composer, one growth step for each note; the page (`index.html`) plays the fugue and grows the creature in time with it, in three.js. The same script drives the music, the growth and the animation together.
 
@@ -55,15 +55,27 @@
 | the same fugue always grows the same creature; with seed *N*; a new creature each time | the seed: from the fugue, a number, or the clock | the fugue |
 | grow for *N* steps | the length, when no fugue is playing | 26 |
 | without the motif (mirror, branches, coin, stillness, resheathing, drawn-sword start, jo-ha-kyū) | switches that production off | |
-| Mochi and Onigiri dance on it | reported, but not yet built | |
+| Mochi and Onigiri dance on it | the two creatures hop from sphere to sphere on the beat, a few spheres behind the growing tips | off |
+| Mochi rides the soprano; Onigiri rides the bass (alto, tenor, top, bottom, first … fourth, last) | who rides which voice | Mochi the soprano; Onigiri the voice that enters first (the oldest branch) |
+| they make mischief (mischievous, pranks, play tricks) | naps, ring thefts, kicks and the stretto swap (section 6a) | on, with the creatures |
+| without mischief; without Mochi and Onigiri | switches them off | |
 
 6. **How a step grows** (`grow` in `ff-structure.js`). Each organism has a tip: a point on its centre line, a heading and two axes across it. A step moves the centre line along the heading, turns the coil phase by `s·dt/2` (Dara's `s Sin[t/2], s Cos[t/2]`, with `s` the organism's coin), curls the heading a little the way the coin fell, and lays a sphere on the coil. `dt` is 0.9, times the jo-ha-kyū speed, times `√(beats)` with augmentation. The radius is `max(0.25, 1 − 0.03 t)`, larger for long notes and for the subject. Once the trunk's time passes 10, its place is pushed on the stack; each later entry of the subject grows a branch from the top of the stack at a seeded angle of 35° to 65°, with the opposite coil. The trunk and at most three branches grow together. Every random choice comes from one seeded stream for each organism, so the same script and fugue always grow the same creature.
 
+6a. **How Mochi and Onigiri dance** (`choreograph` in `ff-structure.js`; played by `structure-creatures.js`). Each rides one voice, standing on a sphere of its trunk a little behind the growing tip (Mochi two spheres back, Onigiri six, so they never share one). Onigiri rides the voice that enters first, the life-form's oldest branch (Dara, 7 December). On every beat each hops to where its perch has moved, with a squash on landing, a sway from side to side and the stub feet stepping in turn. Before its own voice enters, a creature hitches a ride on the voice that entered first. The mischief, all seeded, so the same script and fugue always give the same dance:
+   6a.1. **The nap:** in a rest of its voice, or on a long held note, it curls up and sleeps (eyes shut, slow breathing), and wakes as the voice moves again (stillness between cuts, in its own way).
+   6a.2. **The ring theft:** just after the subject places a gold ring on its voice, it steals the ring and wears it as a spinning hoop round its middle for a few seconds, then puts it back.
+   6a.3. **The kick:** it leaps onto a sphere nearby (another voice's, or a branch of its own), kicks it so that it wobbles, and the sphere keeps the kicker's colour: Mochi's pink or Onigiri's orange. By the end the life-form carries their marks.
+   6a.4. **The stretto swap:** when the stretto begins, the two leap across the life-form and ride each other's voice to the end.
+   6a.5. **The bow (nōtō):** on the final chord they stop, face the centre and bow slowly, content.
+   6a.6. The page's **View** list can stay close on the seed sphere (`?view=sphere`) or follow either of them (`?view=mochi`, `?view=onigiri`); `?tempo=` sets the tempo, and a faster tempo grows the creature faster, and capture records the dance frame by frame with everything else. Their models are GitHub ccn-pyon `art/vrm/mochi.vrm` and `onigiri.vrm` (VRM 1.0), copied into `creatures/`, loaded with three-vrm; their expressions (happy, surprised, relaxed, blink, aa) follow what they are doing. They do not speak: the creatures' words come only from the team and CCN's own models.
+   6a.7. For Pyon the dance is plain data in the growth JSON (`growth.creatures`: the beats, each creature's hops, and the mischief as timed events), so another page, or Pyon's own stage, can play the same dance.
+
 7. **Files.**
-   7.1. `ff-structure.js`: the reader and the engine. `index.html`, `structure-page.js`: the page. `fugues/`: three fugues from the Fugue Composer's examples. `vendor/three/`: three.js 0.187.0 (MIT), as on the sword-dance page. `tests/structure.test.js`: run `node structure/tests/structure.test.js`.
+   7.1. `ff-structure.js`: the reader and the engine. `index.html`, `structure-page.js`: the page. `structure-creatures.js`: Mochi and Onigiri on the page. `creatures/`: their VRM models, from GitHub ccn-pyon `art/vrm/` (VRM Public License 1.0 with CC BY-NC-SA 4.0, © Computational Classnotes). `vendor/three-vrm/`: @pixiv/three-vrm 3.6.1 (MIT), with three.js's `GLTFLoader` and its two helpers in `vendor/three/addons/`. `fugues/`: three fugues from the Fugue Composer's examples. `vendor/three/`: three.js 0.187.0 (MIT), as on the sword-dance page. `tests/structure.test.js`: run `node structure/tests/structure.test.js`.
    7.2. The instruments are the Fugue Composer's, loaded from its site (`?composer=` to point elsewhere): Salamander Grand Piano V3, Alexander Holm, CC BY 3.0 (credit required); VCSL, VSCO 2 CE and Karoryfer, CC0. The page shows the credit for the instrument chosen.
 
-8. **Still to come.** Mochi and Onigiri dancing and making mischief on the structure as it grows (their VRM models are in GitHub ccn-pyon, `art/vrm/`); a Wolfram Language notebook of the same engine, checked against this one, after Dara's own; the reader in the CCN Cloud for Pyon; the inversion and canons of the Art of Fugue as productions of their own.
+8. **Still to come.** Mochi and Onigiri in Pyon's own stage (the plan: `docs/pyon-hookup-plan.md`); a Wolfram Language notebook of the same engine, checked against this one, after Dara's own; the reader in the CCN Cloud for Pyon; the inversion and canons of the Art of Fugue as productions of their own.
 
 ---
 © Computational Classnotes · CC BY-NC-SA 4.0
