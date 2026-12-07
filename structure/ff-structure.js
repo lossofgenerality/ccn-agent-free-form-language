@@ -475,12 +475,15 @@ const FFStructure = (() => {
       const castOf = (who, dflt) => { let c = P.cast && P.cast[who]; if (c == null) c = dflt; return order[Math.max(0, Math.min(order.length - 1, c < 0 ? order.length + c : c))]; };
       const CAST = [
         { id: 'mochi', name: 'Mochi', colour: '#ffb3c1', o: castOf('mochi', 0) },
-        { id: 'onigiri', name: 'Onigiri', colour: '#f39a3d', o: castOf('onigiri', -1) },
+        // Onigiri rides the voice that enters first, the oldest branch of the life-form, which was otherwise left alone (Dara, 7 December)
+        { id: 'onigiri', name: 'Onigiri', colour: '#f39a3d', o: P.cast && P.cast.onigiri != null ? castOf('onigiri', -1) : 0 },
       ];
-      if (CAST[0].o === CAST[1].o && n > 1 && !(P.cast && P.cast.mochi != null && P.cast.onigiri != null)) CAST[1].o = order[(order.indexOf(CAST[0].o) + n - 1) % n];
+      if (CAST[0].o === CAST[1].o && n > 1 && !(P.cast && P.cast.mochi != null && P.cast.onigiri != null)) CAST[1].o = CAST[0].o === order[n - 1] ? order[0] : order[n - 1];
       const LAG = { mochi: 2, onigiri: 6 };            // how many spheres behind the tip each stands (so they never share one)
       const trunkOf = spheres.map((s, i) => i);
       const trunks = organisms.map(o => trunkOf.filter(i => spheres[i].o === o.id && spheres[i].depth === 0));
+      const trunkIndex = {}; trunks.forEach(tr => tr.forEach((i, k) => { trunkIndex[i] = k; }));
+      const grownBy = (o, t) => { const tr = trunks[o]; let k = 0; while (k < tr.length && spheres[tr[k]].t <= t) k++; return k; };
       const firstT = trunks.map(tr => tr.length ? spheres[tr[0]].t : Infinity);
       const earliest = firstT.indexOf(Math.min(...firstT));
       const perchAt = (o, t, lag = LAG.mochi) => {                     // the sphere a creature riding organism o stands on at time t
@@ -525,6 +528,7 @@ const FFStructure = (() => {
             let best = null, bd = Infinity;
             for (let i = 0; i < spheres.length; i++) {
               const s = spheres[i]; if (s.t > t - 0.5 || (s.o === spheres[here].o && !s.depth)) continue;
+              if (!s.depth && trunkIndex[i] >= grownBy(s.o, t + 1.7) - 12) continue;   // never the spheres near a tip, where the other may stand
               const d = len(sub(s.p, p)), score = d + 3 * r(); if (d > 2 && d < 14 && score < bd) { bd = score; best = i; }
             }
             if (best == null) continue;

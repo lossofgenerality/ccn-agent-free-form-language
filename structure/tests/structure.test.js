@@ -119,13 +119,13 @@ check('Mochi and Onigiri: the phrases switch them on, cast them and switch them 
   assert.strictEqual(FF.grow(FF.read(LIFE).program, fugue('fugue-C-major')).creatures, null);
 });
 
-check('the dance: the same fugue always gives the same dance; Mochi on the soprano, Onigiri on the bass', () => {
+check('the dance: the same fugue always gives the same dance; Mochi on the soprano, Onigiri on the voice that enters first', () => {
   const p = FF.read(PLAY).program, f = fugue('fugue-D-minor-4v');
   const a = FF.grow(p, f), b = FF.grow(p, f);
   assert.strictEqual(JSON.stringify(a.creatures), JSON.stringify(b.creatures));
   const [m, o] = a.creatures.cast;
   assert.strictEqual(m.name + m.voice, 'MochiSoprano');
-  assert.strictEqual(o.name + o.voice, 'OnigiriBass');
+  assert.strictEqual(o.name + o.voice, 'OnigiriAlto');   // the D minor fugue's subject enters in the alto
 });
 
 check('the dance: hops land on spheres already grown, in time order, never both on one sphere at once', () => {
