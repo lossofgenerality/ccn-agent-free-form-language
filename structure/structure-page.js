@@ -206,9 +206,14 @@ function setTime(t) {
   const noto = G.noto && t > G.noto.t0 ? '<span class="jhk">納刀 nōtō</span>' : '';
   $('section').innerHTML = sec ? `<b>${sec.text.split(':')[0]}</b>${sec.text.split(':').slice(1).join(':')}${noto || (P.johakyu ? `<span class="jhk">${JHK[sec.phase]}</span>` : '')}` : (G.draw && t >= G.draw.t ? '<span class="jhk">抜き付け nukitsuke</span>' : '');
   $('clock').textContent = `${fmt(t)} / ${fmt(G.duration)}`;
-  const follow = $('follow').value, fp = follow !== 'all' && cast ? cast.worldPosition(follow, new THREE.Vector3()) : null;
-  if (fp && (CAPTURE || $('autocam').checked)) {   // close on one of them: the camera circles slowly round it
-    const R = cast.height * 5.5, a = 0.6 + 0.12 * t * 0.25;
+  const follow = $('follow').value, fp = follow === 'sphere' ? shell.getWorldPosition(new THREE.Vector3()) : follow !== 'all' && cast ? cast.worldPosition(follow, new THREE.Vector3()) : null;
+  if (follow === 'sphere' && (CAPTURE || $('autocam').checked)) {   // close on the seed sphere, where the creatures play
+    const half = Math.min(camera.fov / 2, Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect) * 180 / Math.PI) * Math.PI / 180;
+    const R = G.program.sphere * 1.25 / Math.sin(half), a = 0.6 + 0.12 * t * 0.25;
+    camTarget.copy(fp); scene.fog.density = 0.25 / R;
+    camera.position.set(fp.x + R * Math.sin(a), fp.y + R * 0.38 + 2 * Math.sin(t * 0.13), fp.z + R * Math.cos(a)); controls.target.copy(fp); camera.lookAt(fp);
+  } else if (fp && (CAPTURE || $('autocam').checked)) {   // close on one of them: the camera circles slowly round it
+    const R = cast.height * 4.2, a = 0.6 + 0.12 * t * 0.25;
     camTarget.lerp(fp, camTarget.distanceTo(fp) > R * 3 ? 1 : 0.12);
     scene.fog.density = 0.3 / (R * 6);
     camera.position.set(camTarget.x + R * Math.sin(a), camTarget.y + R * 0.55, camTarget.z + R * Math.cos(a)); controls.target.copy(camTarget); camera.lookAt(camTarget);
@@ -398,6 +403,7 @@ window.FFS = { FF, growth: null };
 if (params.get('preset') && PRESETS[params.get('preset')]) { $('preset').value = params.get('preset'); $('phrases').value = PRESETS[params.get('preset')]; }
 if (params.get('fugue')) $('fugue').value = params.get('fugue');
 if (params.get('view')) $('follow').value = params.get('view');
+if (params.get('tempo')) { $('tempo').value = params.get('tempo'); $('tempoLbl').textContent = $('tempo').value; }
 if (params.get('phrases')) $('phrases').value = params.get('phrases');
 const ready = regrow();
 loop();
