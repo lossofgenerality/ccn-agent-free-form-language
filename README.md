@@ -29,6 +29,8 @@ The kernel pattern (modes, keys kept in the cloud, a settings block first) is ta
 - `python/`: a complete Python version of the motion-phrase reader and of SubjectNet. Softmax, backpropagation, Adam and every other neural-net piece are written as our own code, with NumPy used only for arrays. It gives the same results as the Wolfram notebooks. See `python/README.md`.
 - `editor/net-diagram-editor.html`: a browser editor for drawing small nets like SubjectNet. **Diagram → Code** writes a Wolfram notebook (`.nb`) that builds and trains the net drawn, in both versions. It is built on the canvas of the CCN String Diagrams editor. See `editor/README.md`.
 
+- `examples/request-notebooks/`: request notebooks, a worked example of agents writing to one another in Free Form notebooks of text cells, readable by people and recorded in the repository's history.
+
 Wolfram code in this repo is delivered as notebooks (`.nb`), never as `.wl` files.
 
 Files are updated in place; git keeps the history.

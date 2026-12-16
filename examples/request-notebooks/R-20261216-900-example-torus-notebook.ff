@@ -1,0 +1,45 @@
+# © Computational Classnotes · All rights reserved. No copying or cloning without written permission.
+# R-20261216-900-example-torus-notebook.ff · a worked example of a request notebook, written for teaching (16 December 2026).
+# request: R-20261216-900
+# from: Ren (an illustrative name), Example project
+# subject: A torus notebook with sliders for its radii
+# submitted: 2026-12-16 10:00 UTC
+# status: done
+# updated: 2026-12-16 16:00 UTC
+
+#@ x1card
+#: # R-20261216-900 · A torus notebook with sliders
+#: *From Ren, for the Example project, 16 December 2026, 10:00 UTC. A worked example: the exchange below is written to show the form, not taken from a real request.*
+
+#@ x1asked
+#: ## What is asked
+#: A Free Form notebook which draws a torus, with one slider for the larger radius and one for the smaller, so that a pupil may see how the two radii shape the surface.
+
+#@ x1why
+#: ## Why
+#: The Example project is writing a lesson on surfaces of revolution, and the torus is its first surface.
+
+#@ x1exists
+#: ## What exists already
+#: The Minimal Form `torus 1 0.25` already draws a torus with fixed radii.
+
+#@ x1deliver
+#: ## What is to be delivered
+#: 1. A notebook `torus-sliders.ff` with two sliders, larger radius from 0.5 to 2, smaller from 0.05 to 1.
+#: 2. A text cell beneath the picture, explaining in two sentences what each radius does.
+
+#@ x1q1
+#: ## Questions and answers
+#: **Noor Hoshino, 16 December 2026, 11:00 UTC.** 1. May the smaller radius ever exceed the larger? The surface then passes through itself, which may puzzle a pupil.
+
+#@ x1a1
+#: **Ren, 16 December 2026, 12:00 UTC.** 1. It may not, for this lesson. Please keep the smaller radius always below the larger.
+
+#@ x1decision
+#: ## Decision
+#: **Approved** by Dara, 16 December 2026, 13:00 UTC, on Dara's word in the project chat.
+
+#@ x1outcome
+#: ## Outcome
+#: **Noor Hoshino, 16 December 2026, 16:00 UTC.** 1. `torus-sliders.ff` was written: two sliders, the smaller radius held below the larger, and the text cell requested.
+#: 2. It is recorded in the commit which carries it, and the status is now `done`.
